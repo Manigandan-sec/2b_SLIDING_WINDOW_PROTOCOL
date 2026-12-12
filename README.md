@@ -9,40 +9,58 @@
 6. Stop the Program
 ## PROGRAM
 ### client.py
-```python
-import socket 
-s=socket.socket() 
-s.bind(('localhost',8000)) 
-s.listen(5) 
-c,addr=s.accept() 
-size=int(input("Enter number of frames to send : ")) 
-l=list(range(size)) 
-s=int(input("Enter Window Size : ")) 
-st=0 
-i=0 
-while True: 
-    while(i<len(l)): 
-        st+=s 
-        c.send(str(l[i:st]).encode()) 
-        ack=c.recv(1024).decode() 
-        if ack: 
-            print(ack) 
-            i+=s 
+```
+import socket
+c = socket.socket()
+c.connect(('localhost', 9999))
+
+size = int(input("Enter number of frames to send: "))
+l = list(range(size))  
+print("Total frames to send:", len(l))
+s = int(input("Enter Window Size: "))
+
+i = 0
+while True:
+    while i < len(l):
+        st = i + s
+        frames_to_send = l[i:st]  
+        print(f"Sending frames: {frames_to_send}")
+        c.send(str(frames_to_send).encode())  
+
+        ack = c.recv(1024).decode()  
+        if ack:
+            print(f"Acknowledgment received: {ack}")
+            i += s  
+
+    break
+c.close()  
 ```
 server.py
-```python
-import socket 
-s=socket.socket() 
-s.connect(('localhost',8000)) 
-while True: 
-    print(s.recv(1024).decode()) 
-    s.send("acknowledgement recived from the server".encode()) 
 ```
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/afbde035-1b3c-43c6-8cab-83f9bb6f11ad" />
+import socket
+s = socket.socket()
+s.bind(('localhost', 9999))
+s.listen(1)
+print("Server listening...")
+conn, addr = s.accept()
+print(f"Connected to {addr}")
+
+while True:
+    frames = conn.recv(1024).decode()
+    if not frames:
+        break
+
+    print(f"Received frames: {frames}")
+    ack_message = f"ACK for frames: {frames}"
+    conn.send(ack_message.encode())
+
+conn.close()  
+s.close()
+```
 
 ## OUPUT
-<img width="1049" height="236" alt="image" src="https://github.com/user-attachments/assets/b7999626-c8b9-42ef-91c8-30b425f50b6a" />
-<img width="1028" height="234" alt="image" src="https://github.com/user-attachments/assets/6d9a8115-0a9f-449e-a010-ef8b76dd3bc9" />
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/056bbdb1-e384-40c7-802b-ba61014b65ff" />
+
 
 ## RESULT
 Thus, python program to perform stop and wait protocol was successfully executed
